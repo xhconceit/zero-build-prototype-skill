@@ -15,7 +15,7 @@
 
 | 文件 | 职责 |
 | :--- | :--- |
-| [SKILL.md](./SKILL.md) | Skill 入口：触发描述、4 步严格执行流程、10 条核心铁律、6 项交付前自检清单 |
+| [SKILL.md](./SKILL.md) | Skill 入口：触发描述、4 步严格执行流程、10 条核心铁律、7 项交付前自检清单 |
 | [references/visual-design.md](./references/visual-design.md) | 双模式准入、行业对标调研与用户视觉定调、60/30/10 色彩秩序、反 AI 模板味、全业务状态与产品级完整交互闭环 |
 | [references/design-tokens.md](./references/design-tokens.md) | `palette.css` + `tokens.css` 双文件职责、命名与引用深度、整数像素、六类必建变量完整明细与单/双主题对称规则 |
 | [references/css-layout-states.md](./references/css-layout-states.md) | `@layer` 级联分层、`!important` 白名单、流体布局与 Level 4 断点、触发六态 / 输入五态矩阵与动效无障碍退化 |
