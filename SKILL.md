@@ -22,15 +22,15 @@ description: >-
 
 1. **视觉定调与核心交互清单确认**
    - 必须先阅读 [references/visual-design.md](./references/visual-design.md)：有既有设计稿/参照基准时忠实还原基准视觉气质；从零新建原型时必须先结合产品领域联网调研行业对标、提出备选视觉方向并经用户确认后再编写样式，严禁擅自套用默认蓝灰模板。
-   - 同步梳理并确认本产品的**端到端核心用户旅程与本地数据模型**（如多视图流转、搜索/筛选/排序、增删改查、详情抽屉/弹窗、表单校验、统计指标联动与持久化），按“完整可交互产品”而非静态演示壳来规划。
+   - 同步梳理并确认本产品的**端到端核心用户旅程（主流程 + 空态/错误态边界路径）、关键状态流转与本地数据模型**；按需确认是否提供轻量演示控制入口（重置演示数据 / 切换空态、错误态或角色），按“完整可交互产品”而非静态演示壳来规划。
    - 确认运行前提：桌面端最新稳定版 Chrome + 本地静态 HTTP 服务器（如 `python3 -m http.server`），不支持 `file://` 直接打开。
 2. **搭建目录与双文件视觉变量底座**
    - 按 [references/architecture-js-a11y.md](./references/architecture-js-a11y.md) 建立扁平静态目录（`index.html`、`css/`、`js/`、`assets/`）。
    - 按 [references/design-tokens.md](./references/design-tokens.md) 建立 `palette.css`（唯一原始色值表）与 `tokens.css`（命名与引用纪律、单/双主题语义色——启用双主题时 100% 对称、六类必建变量完整明细与注释断点契约表）。
    - 按 [references/css-layout-states.md](./references/css-layout-states.md) 配置 `@layer` 级联分层、流体布局、六态/五态状态矩阵与动效退化规则。
-3. **实现产品级业务交互、Light DOM 组件与 Chrome 约束**
-   - 按 [references/visual-design.md](./references/visual-design.md) 产品级交互规范，用单一本地数据源（`store`）实时驱动全部列表、详情、徽标与统计计数（**严禁在静态 HTML 写死业务数据导致操作穿帮**）；为界面上**每个可见控件**绑定真实事件并跑通端到端用户旅程（严禁死按钮或“开发中”占位弹窗）。
-   - 按 [references/architecture-js-a11y.md](./references/architecture-js-a11y.md) 实现 `<prefix>-*` Light DOM 自定义元素、安全 DOM、原生 `<dialog>` / `[popover]`、Hash 路由、键盘交互契约与 `localStorage` 容错。
+3. **先数据层、再交互渲染与 Light DOM 组件（Data First）**
+   - **先实现 `store.js` 数据层**：先定义本地数据模型、贴合语境的种子数据与全部业务操作方法（增删改查、搜索/筛选/排序、状态流转），再编写从 `store` 实时派生渲染全部列表、详情、徽标与统计计数的组件与事件绑定（**严禁先在静态 HTML 写死业务数据再打补丁**）。
+   - **零死控件与原生组件**：按 [references/visual-design.md](./references/visual-design.md) 交互闭环要求，严禁 `href="#"` 空链接、死按钮与“开发中”占位弹窗；按 [references/architecture-js-a11y.md](./references/architecture-js-a11y.md) 实现 `<prefix>-*` Light DOM 自定义元素、安全 DOM、原生 `<dialog>` / `[popover]`、Hash 路由、键盘交互契约与 `localStorage` 容错。
    - 全程强制遵守 [references/chrome-constraints.md](./references/chrome-constraints.md) 中的 12 条 Chrome 标准实现强制约束。
 4. **全维度核验与浏览器闭环验收**
    - 逐项核对下方 6 项交付前自检清单（零豁免），并在本地静态 HTTP 服务 + 最新稳定版 Chrome 下完成离线检查（勾选 Disable cache）、**实操点击/输入/增删改/筛选/刷新恢复验证**（严禁仅看静态截图放行）、视觉截图（启用双主题时核验亮/暗双端）、纯键盘与系统无障碍偏好核验。
