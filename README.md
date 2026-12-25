@@ -28,7 +28,7 @@
 
 - **项目级安装（推荐）**：复制本目录到目标项目的 `.agents/skills/zero-build-prototype/`（Antigravity）或 `.claude/skills/zero-build-prototype/`（Claude Code）。
 - **全局安装**：复制到 `~/.agents/skills/zero-build-prototype/` 或 `~/.gemini/config/skills/zero-build-prototype/`，跨项目复用。
-- **通过 Agent Skills CLI 安装（上传 GitHub 后）**：执行 `npx skills add <owner>/zero-build-prototype-skill`（将 `<owner>` 替换为你的 GitHub 用户名或组织名）。
+- **通过 Agent Skills CLI 安装**：执行 `npx skills add xhconceit/zero-build-prototype-skill`。
 
 ## 触发示例
 
