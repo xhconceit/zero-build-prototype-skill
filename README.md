@@ -46,4 +46,4 @@
 
 ## 许可
 
-本项目采用 [MIT License](./LICENSE)。
+本项目采用 [MIT + No Capture License (MITNC-1.1)](./LICENSE)。
