@@ -86,7 +86,7 @@
 | :--- | :--- | :--- | :--- |
 | 1 | 默认态 | 满足 `tokens.css` 最小安全点击热区尺寸档位 | 低于最小热区 |
 | 2 | 悬停态 | `:not(:disabled, [aria-disabled="true"]):hover`（置于选中/按下态之前，避免冲掉常驻选中底色） | 未排除禁用态 |
-| 3 | 选中 / 激活态 | 区分常驻选中底色与悬停底色；用 `--color-bg-strong` 时，按下须配对 `--color-bg-strong-pressed` + `--color-fg-on-strong`；复刻模式下若源控件定义了专属激活态配色或边框策略，须在 `tokens.css` 建专用语义变量承接，不强行对全部激活态套用同一套高亮描边或底色 | 选中与悬停同色 |
+| 3 | 选中 / 激活态 | 区分常驻选中底色与悬停底色；用 `--color-bg-strong` 时，按下须配对 `--color-bg-strong-pressed` + `--color-fg-on-strong`（复刻模式专属激活态见 [clone-parity.md](./clone-parity.md)） | 选中与悬停同色 |
 | 4 | 按下态 | `:not(:disabled, [aria-disabled="true"]):active`，使用专用语义按压色（区分普通/主操作） | 用降透明（如 `opacity: 0.7`）敷衍 |
 | 5 | 键盘焦点态 | `:focus-visible` + 语义焦点环（`outline` + `outline-offset`）正交叠加 | 无替代地写 `outline: none` |
 | 6 | 禁用态 | 专用不透明禁用变量（前景/底色/边框）+ `opacity: 1; cursor: default;`；幽灵/图标按钮底色保持 `transparent`；`[aria-disabled="true"]` 须由 JS 拦截激活（见 [chrome-constraints.md](./chrome-constraints.md)） | 叠加半透明 `opacity` 导致透底与对比度失控 |
@@ -105,6 +105,8 @@
 ### 过渡与原生顶层进退场
 
 - **显式属性**：严禁 `transition: all`，必须列出具体过渡属性；对局部自定义属性做连续插值前，须在顶层用 `@property` 注册。
+- **可过渡属性与常驻节点**：凡需连续过渡的显隐、尺寸或位移变化，**必须**作用于常驻 DOM 节点的可插值属性（或经 `@starting-style` + `transition-behavior: allow-discrete` 管理的离散显隐）；**严禁**以无过渡的 `display: none` 硬切或销毁重建节点替代过渡。
+- **动效配置须真实生效**：凡在界面中暴露动效模式或开关选项，**必须**真实驱动对应视觉过渡执行，严禁仅保存状态值而无对应动效实现。
 - **Top Layer 进退场**：`showModal()` 的 `<dialog>`、`::backdrop`、`[popover]` 直接使用 `@starting-style` + `transition-behavior: allow-discrete` + `overlay`。
 - **折叠面板**：`<details>` 展开结合 `interpolate-size: allow-keywords` 与 `::details-content`（配合 `content-visibility` 的 `allow-discrete`）。
 - **特性保护**：Chrome 已稳定支持的属性（如无前缀 `backdrop-filter`）直接写；仅对演进中或可选视觉增强（如以标准 `border-radius` 保底的 `corner-shape`）包裹 `@supports`。

@@ -64,6 +64,18 @@
 - **生命周期与副作用清理**：
   - 内部静态 DOM 查询/构建与子树委托事件在 `connectedCallback()` 中用一次性守卫（如 `this.#initialized`）保护。
   - 挂在 `window` / `document` 上的全局监听（每次挂载必须新建 `AbortController` 传 `{ signal }`）、各类 `Observer` 与定时器**严禁被一次性守卫跳过**，必须在每次 `connectedCallback()` 建立并在 `disconnectedCallback()` 彻底销毁。
+- **DOM 持久性与增量更新**：
+  - 稳定结构外壳与过渡容器**必须**在首次挂载的初始化守卫内创建并常驻；后续状态同步**必须**通过更新属性（`hidden`、`inert`、`aria-*`、`data-*`）、局部 CSS 变量或仅刷新局部内容槽位完成。
+  - **严禁**在状态变更时对包含活跃过渡容器、当前输入焦点或已打开 `[popover]` 的祖先节点执行整树 `replaceChildren()` 销毁重建。
+
+```js
+// ✅ 持久外壳 + 属性/局部槽位更新（CSS 过渡、焦点与浮层存活）
+this.#panel.dataset.open = String(state.open);
+this.#bodySlot.replaceChildren(renderItems(state.items));
+
+// ❌ 整树销毁重建（直接中断 CSS transition、闪断浮层、丢失焦点）
+this.#root.replaceChildren(buildWholeView(state));
+```
 - **解析时序与通信**：入口用 `<script type="module">`（天然 `defer`）保证静态 HTML 解析完毕后再升级；跨组件通信用原生 `CustomEvent`（带结构化 `detail`）与轻量共享 `store`。
 
 ---

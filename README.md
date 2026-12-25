@@ -7,15 +7,16 @@
 ## 核心特点
 
 - **零构建与离线可用**：源码即运行代码，无编译打包产物，无外网 CDN 或远程字体请求，断网可完整演示。
-- **纯规范、渐进披露**：全部由精炼 Markdown 规则组成（不含任何代码文件），按需加载 `references/` 降低上下文消耗。
-- **全维度严格规范**：覆盖视觉定调与界面完整性、双文件 Token（`palette.css` + `tokens.css`）、单主题与按需启用的亮 / 暗 100% 对称双主题、`@layer` 级联分层、六态 / 五态交互矩阵与零几何位移、HTML / A11y / 键盘交互、Light DOM 生命周期、安全 DOM、`localStorage` 容错以及 13 条 Chrome 标准实现强制约束。
-- **双模式兼容**：有既有设计稿 / 参照基准时忠实还原基准；从零新建原型时先调研行业对标并与用户对齐视觉定调，避免千篇一律的默认蓝灰模板味。
+- **规范 + 可执行审计**：由按需加载的精炼 Markdown 规范与零依赖静态审计脚本（`scripts/audit.py`）组成，把确定性静态检查交给脚本，把判断力留给架构、动效与视觉保真。
+- **双模式隔离**：从零新建与既有项目复刻（`references/clone-parity.md`）职责分离，按需加载、规则互不冲突。
 
 ## 目录结构
 
 | 文件 | 职责 |
 | :--- | :--- |
-| [SKILL.md](./SKILL.md) | Skill 入口：触发描述、4 步严格执行流程、10 条核心铁律、7 项交付前自检清单 |
+| [SKILL.md](./SKILL.md) | Skill 入口：触发描述、模式路由、4 步流程、10 条核心铁律、7 项交付前自检清单 |
+| [scripts/audit.py](./scripts/audit.py) | 零依赖 Python 3 静态合规审计脚本（HTML / CSS / JS / 双主题对称 / 孤儿变量检查） |
+| [references/clone-parity.md](./references/clone-parity.md) | 按需加载：既有项目 1:1 复刻专章（三清单 Gate、分阶段推进、动效/视觉真值继承与并排核对） |
 | [references/visual-design.md](./references/visual-design.md) | 双模式准入、行业对标调研与用户视觉定调、60/30/10 色彩秩序、反 AI 模板味、全业务状态与产品级完整交互闭环 |
 | [references/design-tokens.md](./references/design-tokens.md) | `palette.css` + `tokens.css` 双文件职责、命名与引用深度、整数像素、六类必建变量完整明细与单/双主题对称规则 |
 | [references/css-layout-states.md](./references/css-layout-states.md) | `@layer` 级联分层、`!important` 白名单、流体布局与 Level 4 断点、触发六态 / 输入五态矩阵与动效无障碍退化 |
@@ -39,6 +40,14 @@
 - “把这个单文件 HTML 原型按原生 Web Components + `@layer` CSS 重构。”
 - “按 `zero-build-prototype` 规范审计这个原型目录的 CSS 变量、双主题和无障碍合规性。”
 - “Create a zero-build, offline-ready interactive prototype with native HTML, CSS design tokens, and ES modules.”
+
+## 静态合规审计
+
+```bash
+python3 scripts/audit.py ./prototype
+```
+
+输出格式统一为 `path/to/file:line — [规则项] 问题描述 → 修复建议`，0 违规返回退出码 `0`，存在违规返回 `1`。
 
 ## 目标运行环境与前提
 
