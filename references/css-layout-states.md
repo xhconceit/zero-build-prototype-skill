@@ -60,7 +60,10 @@
 - **低权重与嵌套上限**：基础默认样式优先 `:where()`，多选择器收敛优先 `:is()`，原生嵌套深度 **≤ 3 层**。
 - **状态直绑原生属性**：直接绑定 `:hover`、`:active`、`:focus-visible`、`:disabled`、`:read-only`、`[open]`、`[hidden]` 及 `aria-pressed` / `aria-selected` / `aria-expanded` / `aria-current` / `aria-invalid` / `aria-disabled` / `aria-busy`；严禁造 `.active`、`.is-open`、`.is-disabled` 等重复状态类名。
 - **成对配色**：任何修改 `background` / `background-color` 的规则必须同步确认或显式声明配对 `color`。
-- **零几何位移**：任意状态切换严禁改变盒模型占位尺寸；状态边框变化须用预留等宽 `transparent` 边框、绝对定位伪元素内框或独立 `outline` 实现。
+- **零布局偏移不变量（Zero Layout Shift）**：任意交互触发前后（悬停、选中、加载、校验、筛选、切主题、浮层或弹窗开闭），**非目标元素与背景画布的几何位置、尺寸及滚动位必须保持 0px 偏移**。实现时从根因守住三条底线：
+  1. **占位恒定**：状态切换不得改变元素自身盒尺寸或撑宽同行控件（如边框预留等宽、避免切换 `font-weight` 撑宽、加载态保持原宽、媒体锁尺寸/`aspect-ratio`）。
+  2. **插槽隔离**：动态显隐的提示、错误文案或辅助控件不得把周围/下方文档流顶跳（预留槽位、置末端或走独立浮层）。
+  3. **滚动条稳定**：所有可能跨过滚动阈值的纵向容器（挂在真正产生滚动条的元素上）默认常驻 `scrollbar-gutter: stable`，开闭模态不得引起背景横纵向位移。
 
 ### 触发与选择类控件六态（必须按 1 → 6 顺序声明）
 
@@ -95,7 +98,7 @@
 
 ### 背景防滚、退场防误点与无障碍退化
 
-- **滚动锁定**：主滚动容器默认态常驻 `scrollbar-gutter: stable`；模态打开时仅锁定实际承担背景滚动的容器（避免同时盲目锁定 `html` 与 `body`）；可滚动 `<dialog>` 自身设 `overscroll-behavior: contain`。
+- **滚动锁定与防跳动**：所有可能动态跨越滚动阈值的纵向滚动容器（实际承担页面滚动的根容器、列表区、抽屉与弹窗内容区）必须在默认态**常驻 `scrollbar-gutter: stable`**，且必须声明在**真正产生滚动条的那个元素**上（避免挂错 `html` / `body` 导致开弹窗时背景横跳）；模态打开时仅锁定实际承担背景滚动的容器且不得改变其滚动位置，确保弹窗开闭瞬间背景横纵向均零位移；可滚动 `<dialog>` 自身设 `overscroll-behavior: contain`。
 - **浮层与退场防误点**：非模态浮层优先 `[popover="auto"]`；收起或退场态节点（`[hidden]`、`:not([open])`、`:not(:popover-open)`）必须同步声明 `pointer-events: none`。
 - **减弱动态效果**：位移与缩放进场规则必须包在 `@media (prefers-reduced-motion: no-preference)` 内；JS 等待动画结束前须检测该偏好并直接放行。
 - **降低透明度**：必须实现 `@media (prefers-reduced-transparency: reduce)`，全局关闭浮层与弹窗遮罩的 `backdrop-filter` 并回退为不透明语义实色背景。

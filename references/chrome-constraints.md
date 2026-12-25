@@ -15,4 +15,4 @@
 | 9 | **`<dialog closedby="any">` 禁叠加遮罩监听** | Chrome 134+ 原生 `closedby="any"` 已内置起止指针一致性校验（拖选文字滑出弹窗外松手不会误关）；严禁再叠加手写遮罩点击关闭监听，防止重复关闭或绕过可取消的 `cancel` 事件。 |
 | 10 | **首屏防闪屏脚本禁提前读变量** | 位于 `<head>` 所有样式表之前的同步内联 classic `<script>` 中，严禁提前调用 `getComputedStyle` 读 CSS 变量；`<meta name="theme-color">` 同步须推迟至 `tokens.css` 解析完成后的模块逻辑及每次主题切换时执行。 |
 | 11 | **减弱动态效果守卫 JS 动画等待** | 在 `transition: none` 下 `transitionend` / `animationend` 永不触发；任何等待 `getAnimations()`、`document.startViewTransition` 或 `transitionend` / `animationend` 推进状态的逻辑，必须先检测 `prefers-reduced-motion: reduce` 并直接放行，严禁造成交互死锁。 |
-| 12 | **`scrollbar-gutter: stable` 常驻声明** | 必须常驻声明在主滚动容器默认态上，严禁仅在模态弹窗打开时动态切换（否则仍会触发横向布局位移）。 |
+| 12 | **`scrollbar-gutter: stable` 常驻且挂对容器** | 必须常驻声明在**真正产生纵向滚动条的容器**默认态上（含实际滚动根容器、动态列表、抽屉与弹窗内容区），严禁挂错 `html` / `body` 或仅在模态打开时动态切换，确保开弹窗锁滚动及列表增删时背景横纵向均零位移。 |
