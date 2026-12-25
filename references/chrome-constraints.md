@@ -1,6 +1,6 @@
-# Chrome 标准实现 12 条强制约束
+# Chrome 标准实现 13 条强制约束
 
-面向桌面端最新稳定版 Chrome 与现代 Web 标准，以下 12 条均为**零例外强制约束**，违反任意一条即视为合规缺陷：
+面向桌面端最新稳定版 Chrome 与现代 Web 标准，以下 13 条均为**零例外强制约束**，违反任意一条即视为合规缺陷：
 
 | # | 约束主题 | 强制要求与避坑要点 |
 | :--- | :--- | :--- |
@@ -16,3 +16,4 @@
 | 10 | **首屏防闪屏脚本禁提前读变量** | 位于 `<head>` 所有样式表之前的同步内联 classic `<script>` 中，严禁提前调用 `getComputedStyle` 读 CSS 变量；`<meta name="theme-color">` 同步须推迟至 `tokens.css` 解析完成后的模块逻辑及每次主题切换时执行。 |
 | 11 | **减弱动态效果守卫 JS 动画等待** | 在 `transition: none` 下 `transitionend` / `animationend` 永不触发；任何等待 `getAnimations()`、`document.startViewTransition` 或 `transitionend` / `animationend` 推进状态的逻辑，必须先检测 `prefers-reduced-motion: reduce` 并直接放行，严禁造成交互死锁。 |
 | 12 | **`scrollbar-gutter: stable` 常驻且挂对容器** | 必须常驻声明在**真正产生纵向滚动条的容器**默认态上（含实际滚动根容器、动态列表、抽屉与弹窗内容区），严禁挂错 `html` / `body` 或仅在模态打开时动态切换，确保开弹窗锁滚动及列表增删时背景横纵向均零位移。 |
+| 13 | **`[popover]` 显式锚定触发源与边界约束** | 原生 `[popover]` 位于 Top Layer，默认按整个浏览器视口定位而非父容器。凡由按钮触发的下拉菜单、目录、筛选或悬浮面板，必须显式声明 `inset: auto; margin: 0` 并优先使用 Chrome 原生 **CSS Anchor Positioning**（`anchor-name` + `position-anchor` + `position-area` + `position-try-fallbacks: flip-block, flip-inline`）或实测触发源坐标锚定在触发器旁，确保贴合触发源且不溢出当前视口或设备框边界。 |
