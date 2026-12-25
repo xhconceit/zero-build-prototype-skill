@@ -15,39 +15,39 @@ description: >-
 ## 4 步严格执行流程
 
 1. **视觉模式准入与定调**
-   - 必须先阅读 [references/visual-design.md](./references/visual-design.md)：有既有设计稿/参照基准时忠实还原基准视觉气质；从零新建原型时必须完成语境规格选型（编辑阅读型 / 精密工具型 / 科研数据型），严禁套用默认蓝灰模板。
+   - 必须先阅读 [references/visual-design.md](./references/visual-design.md)：有既有设计稿/参照基准时忠实还原基准视觉气质；从零新建原型时必须先结合产品领域联网调研行业对标、提出备选视觉方向并经用户确认后再编写样式，严禁擅自套用默认蓝灰模板。
    - 确认运行前提：桌面端最新稳定版 Chrome + 本地静态 HTTP 服务器（如 `python3 -m http.server`），不支持 `file://` 直接打开。
 2. **搭建目录与双文件视觉变量底座**
    - 按 [references/architecture-js-a11y.md](./references/architecture-js-a11y.md) 建立扁平静态目录（`index.html`、`css/`、`js/`、`assets/`）。
-   - 按 [references/design-tokens.md](./references/design-tokens.md) 建立 `palette.css`（唯一原始色值表）与 `tokens.css`（命名与引用纪律、亮/暗 100% 对称语义色、六类必建变量完整明细与注释断点契约表）。
+   - 按 [references/design-tokens.md](./references/design-tokens.md) 建立 `palette.css`（唯一原始色值表）与 `tokens.css`（命名与引用纪律、单/双主题语义色——启用双主题时 100% 对称、六类必建变量完整明细与注释断点契约表）。
    - 按 [references/css-layout-states.md](./references/css-layout-states.md) 配置 `@layer` 级联分层、流体布局、六态/五态状态矩阵与动效退化规则。
 3. **实现原生交互、Light DOM 组件与 Chrome 约束**
    - 按 [references/architecture-js-a11y.md](./references/architecture-js-a11y.md) 实现 `<prefix>-*` Light DOM 自定义元素、安全 DOM、原生 `<dialog>` / `[popover]`、Hash 路由、键盘交互契约与 `localStorage` 容错。
    - 全程强制遵守 [references/chrome-constraints.md](./references/chrome-constraints.md) 中的 12 条 Chrome 标准实现强制约束。
 4. **全维度核验与浏览器闭环验收**
-   - 逐项核对下方 6 项交付前自检清单（零豁免），并在本地静态 HTTP 服务 + 最新稳定版 Chrome 下完成离线检查（勾选 Disable cache）、亮/暗双主题截图、纯键盘与系统无障碍偏好核验。
+   - 逐项核对下方 6 项交付前自检清单（零豁免），并在本地静态 HTTP 服务 + 最新稳定版 Chrome 下完成离线检查（勾选 Disable cache）、视觉截图（启用双主题时核验亮/暗双端）、纯键盘与系统无障碍偏好核验。
 
 ## 10 条核心铁律
 
 1. **零构建 / 零依赖 / 零外网**：严禁前端框架（React/Vue/Tailwind）、`npm`/`TS`/打包器、外网 CDN/字体与旧浏览器降级分支。
-2. **视觉秩序与状态完备**：有基准必忠实还原，从零新建必先定调；全站唯一主强调色、严禁 Emoji 充当 UI 图标、同心圆角、常态/空态/加载态/错误态全覆盖。
+2. **视觉秩序与状态完备**：有基准必忠实还原，从零新建必先定调；全站唯一主强调色、严禁 Emoji 充当 UI 图标、同心圆角、数据区域常态/空态/错误态完备（涉及异步流程时补齐加载态）。
 3. **原生原语优先**：严禁无语义 `<div>`/`<span>` 模拟控件；非提交 `<button>` 必须显式声明 `type="button"`；显隐仅走 `hidden` / `<dialog>` / `[popover]`。
 4. **全量 `@layer` 入层**：`<head>` 必须预声明 `reset, tokens, typography, icons, components, layout`；除顶层 `@property` 外严禁未分层规则或裸 `@import`；`!important` 仅限 `@layer reset` 两条系统底线。
 5. **双文件 Token 单一消费源**：`palette.css` 唯一存 `#xxxxxx` 与 `--opacity-*`（业务严禁直引）；其余样式、HTML、SVG、JS 仅消费 `tokens.css`（整数 `px`、无单位行高、`ms` 时长、无 `var()` 硬编码 fallback）。
-6. **亮 / 暗双主题 100% 对称**：`.theme-dark` 仅挂 `:root`，双端键名对称且切主题零尺寸变动；同步 `color-scheme` 与 `<meta name="theme-color">`，严禁自定义属性 `light-dark()` 与组件级 `.theme-dark` 补丁。
+6. **主题一致性与双主题对称**：单主题在 `:root` 同步 `color-scheme` 与 `<meta name="theme-color">`；启用亮 / 暗双主题时 `.theme-dark` 仅挂 `:root`，双端键名 100% 对称且切换零尺寸变动，严禁自定义属性 `light-dark()` 与组件级 `.theme-dark` 补丁。
 7. **完整状态矩阵与零位移**：直绑原生伪类与 HTML/ARIA 属性（严禁 `.active`/`.is-open`）；触发类六态用专用按压色与不透明禁用色，文本输入五态严禁套按压色；所有状态切换零几何位移。
 8. **Light DOM 零盒宿主**：严禁 `attachShadow()`；自定义元素宿主仅声明 `display: contents`，无障碍/几何/容器查询/滚动/路由 `hidden` 全部下沉内部语义根；全局监听（每次新建 `AbortController`）与 `Observer` 断开时必须销毁。
 9. **安全 DOM 与原生弹窗**：严禁动态 `innerHTML` 拼接、内联 `on*`、`eval` 与阻塞弹窗（`alert`/`confirm`/`prompt`）；动态 URL 必须经白名单校验（预览走受控 `blob:`）；模态采用 `<dialog closedby="...">` + `requestClose()`。
-10. **存储容错与源码清洁**：键名 `<project>-<domain>-v<n>`，严禁 `localStorage.clear()`；读写 `try/catch` + 结构校验 + 刷新收敛中间态（`stopped`/`failed`）+ `pagehide` 落盘；资源/Favicon 全本地化；零行内/命令式视觉样式、`console.log`、死代码与孤儿变量。
+10. **存储容错与源码清洁**：键名 `<project>-<domain>-v<n>`，严禁 `localStorage.clear()`；读写 `try/catch` + 结构校验 + 刷新恢复正常（含持久化异步任务时须将未完成中间态收敛为安全终态）+ `pagehide` 落盘；资源/Favicon 全本地化；零行内/命令式视觉样式、`console.log`、死代码与孤儿变量。
 
 ## 交付前自检清单（6 项全过，零豁免）
 
 - [ ] **离线与零报错**：DevTools Network 勾选 **Disable cache** 走完核心流程，**0 外网请求、0 本地 `404`**（含 Favicon/字体），Console **0 错误/异常**。
-- [ ] **视觉秩序与界面完备性**：有基准则忠实还原、新建则完成定调；唯一主强调色、无 Emoji 功能图标、同心圆角、单视图唯一 `<h1>`、数值 `tabular-nums`；所有区域常态/空态/加载态/错误态与真实演示数据完备。
+- [ ] **视觉秩序与界面完备性**：有基准则忠实还原、新建则完成定调；唯一主强调色、无 Emoji 功能图标、同心圆角、单视图唯一 `<h1>`、数值 `tabular-nums`；数据区域常态/空态/错误态完备（涉及异步流程时补齐加载态），真实演示数据完备。
 - [ ] **CSS 分层与变量纯净度**：选择器规则全量入 `@layer` 无泄漏（`@property` 顶层注册除外）、无裸 `@import`；无越级直引 `palette.css`、无裸色值/裸圆角/裸阴影/亚像素 `px`、无 `transition: all`、无 `var()` 硬编码 fallback、无 `light-dark()`、无 `100vh`/常流 `100vw`、无超白名单 `!important`、无组件级 `.theme-dark` 补丁、无孤儿变量。
-- [ ] **双主题与对比度**：亮/暗键名 100% 对称，首屏零闪烁、切换零重排，Canvas 与 `theme-color` 实时同步；正文对比度 ≥ 4.5:1，大标题/边框/图标 ≥ 3:1（WCAG AA）。
+- [ ] **主题与对比度**：`color-scheme`、Canvas 与 `theme-color` 同步；启用双主题时亮/暗键名 100% 对称、首屏零闪烁、切换零重排；正文对比度 ≥ 4.5:1，大标题/边框/图标 ≥ 3:1（WCAG AA）。
 - [ ] **HTML、Light DOM 与安全**：非提交 `<button>` 100% `type="button"`；零静态行内 `style` / 命令式 `el.style` / `cssText` / 内联 `on*` / `eval` / 动态 `innerHTML`；动态 URL 经白名单校验；无 `attachShadow`，宿主零盒合规且断开时监听/Observer 完整释放。
-- [ ] **交互、键盘、无障碍与存储自愈**：六态/五态完整且零几何位移（`[aria-disabled="true"]` 已拦截）；无阻塞弹窗，`closedby` / `requestClose()` / 顶层退场 / 异步下载释放正常；纯键盘全流程可达、中文 IME 防误触正常；减弱动态效果、降低透明度与高对比度模式退化无死锁；刷新恢复、中间态收敛、脏数据/配额异常自愈正常，无 `localStorage.clear()`。
+- [ ] **交互、键盘、无障碍与存储自愈**：六态/五态完整且零几何位移（`[aria-disabled="true"]` 已拦截）；无阻塞弹窗，`closedby` / `requestClose()` / 顶层退场 / 异步下载释放正常；纯键盘全流程可达、中文 IME 防误触正常；减弱动态效果、降低透明度与高对比度模式退化无死锁；刷新恢复正常（含持久化异步任务时须将未完成中间态收敛为安全终态）、脏数据/配额异常自愈正常，无 `localStorage.clear()`。
 
 ## 按需参考
 

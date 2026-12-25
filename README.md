@@ -8,16 +8,16 @@
 
 - **零构建与离线可用**：源码即运行代码，无编译打包产物，无外网 CDN 或远程字体请求，断网可完整演示。
 - **纯规范、渐进披露**：全部由精炼 Markdown 规则组成（不含任何代码文件），按需加载 `references/` 降低上下文消耗。
-- **全维度严格规范**：覆盖视觉定调与界面完整性、双文件 Token（`palette.css` + `tokens.css`）、亮 / 暗 100% 对称双主题、`@layer` 级联分层、六态 / 五态交互矩阵与零几何位移、HTML / A11y / 键盘交互、Light DOM 生命周期、安全 DOM、`localStorage` 容错以及 12 条 Chrome 标准实现强制约束。
-- **双模式兼容**：有既有设计稿 / 参照基准时忠实还原基准；从零新建原型时先按语境规格完成视觉定调，避免千篇一律的默认蓝灰模板味。
+- **全维度严格规范**：覆盖视觉定调与界面完整性、双文件 Token（`palette.css` + `tokens.css`）、单主题与按需启用的亮 / 暗 100% 对称双主题、`@layer` 级联分层、六态 / 五态交互矩阵与零几何位移、HTML / A11y / 键盘交互、Light DOM 生命周期、安全 DOM、`localStorage` 容错以及 12 条 Chrome 标准实现强制约束。
+- **双模式兼容**：有既有设计稿 / 参照基准时忠实还原基准；从零新建原型时先调研行业对标并与用户对齐视觉定调，避免千篇一律的默认蓝灰模板味。
 
 ## 目录结构
 
 | 文件 | 职责 |
 | :--- | :--- |
 | [SKILL.md](./SKILL.md) | Skill 入口：触发描述、4 步严格执行流程、10 条核心铁律、6 项交付前自检清单 |
-| [references/visual-design.md](./references/visual-design.md) | 双模式准入、三套语境规格、60/30/10 色彩秩序、同心圆角、禁 Emoji 图标与全业务状态完备性 |
-| [references/design-tokens.md](./references/design-tokens.md) | `palette.css` + `tokens.css` 双文件职责、命名与引用深度、整数像素、六类必建变量完整明细与亮 / 暗双主题对称规则 |
+| [references/visual-design.md](./references/visual-design.md) | 双模式准入、行业对标调研与用户视觉定调、60/30/10 色彩秩序、同心圆角、禁 Emoji 图标与全业务状态完备性 |
+| [references/design-tokens.md](./references/design-tokens.md) | `palette.css` + `tokens.css` 双文件职责、命名与引用深度、整数像素、六类必建变量完整明细与单/双主题对称规则 |
 | [references/css-layout-states.md](./references/css-layout-states.md) | `@layer` 级联分层、`!important` 白名单、流体布局与 Level 4 断点、触发六态 / 输入五态矩阵与动效无障碍退化 |
 | [references/architecture-js-a11y.md](./references/architecture-js-a11y.md) | 明确禁区、目录与模块边界、HTML / A11y / 键盘契约、Light DOM 组件、安全 DOM、原生 `<dialog>`、Hash 路由、存储容错与资源本地化 |
 | [references/chrome-constraints.md](./references/chrome-constraints.md) | 12 条面向最新稳定版 Chrome 的强制实现约束（`@property`、`@media`、`novalidate`、`aria-disabled`、IME、`display: contents`、`closedby` 等） |
