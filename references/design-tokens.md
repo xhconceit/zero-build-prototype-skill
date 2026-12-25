@@ -46,8 +46,8 @@
 | 行高与时长 | 行高用无单位纯比例（`1.25`、`1.5`）；时长统一 `ms` | 固定 `px` 行高；混用 `s` |
 | 固定像素取整 | 字号、间距、宽高、圆角、线宽、阴影偏移与模糊半径一律**整数 `px`** | `0.5px`、`1.5px`、`13.5px` 等亚像素（豁免：`letter-spacing` 可小数 `em`/整数 `px`、`scale` 无单位小数、阅读行宽 `ch`、弹性容器 `%`/`fr`/`dvh`） |
 | 裸值禁令 | 业务 CSS 一律消费 `tokens.css` 变量 | 散写裸色值（含 `rgb`/`rgba`/`hsl`/`hsla`）或非档位裸尺寸；**仅豁免**：颜色 `transparent`/`currentColor`/`inherit`/`none`；间距定位 `0`/`auto`/`%`/`fr`/`dvh`；显隐 `opacity` `0`/`1`；`z-index` 局部 `isolation: isolate` 垫底 `-1` 及 `0`/`1`/`auto`；`@property` `initial-value` 的独立零值字面量（`0px`/`0`/`transparent`） |
-| `var()` 与算式 | 直接写 `var(--token)`；`calc()`/`min()`/`max()`/`clamp()` 仅限结构几何推导 | 硬编码 fallback（如 `var(--space-3, 12px)`、`var(--color-bg-surface, #fff)`）；`calc(var(--space-2) + 3px)` 变相凑数 |
-| 扩档与清理 | 微小差异优先靠拢最近现有档位；确有层次/对比度不足再扩档 | 在 `36px` 旁造 `34px`/`38px`；残留无消费方的孤儿变量 |
+| `var()` 与算式 | 直接写 `var(--token)`；`calc()`/`min()`/`max()`/`clamp()` 仅限结构几何推导，以及复刻模式下在 `tokens.css` 内还原源项目的响应式字阶 `clamp()` | 硬编码 fallback（如 `var(--space-3, 12px)`、`var(--color-bg-surface, #fff)`）；`calc(var(--space-2) + 3px)` 变相凑数 |
+| 扩档与清理 | 微小差异优先靠拢最近现有档位；确有层次/对比度不足再扩档（复刻模式下，忠实还原源项目真实字阶/尺寸层级与组件专属语义 Token 优先于精简档位数） | 在 `36px` 旁造 `34px`/`38px`；残留无消费方的孤儿变量 |
 
 ---
 
@@ -106,7 +106,7 @@
 - **单一色阶 & 仅挂 `:root`**：亮/暗共用 `palette.css` 同一套不透明基础色阶（严禁拆 `--light-gray-*` / `--dark-gray-*`）；`.theme-dark` 仅挂 `:root`（`<html>`），严禁在局部子树挂载。
 - **键名 100% 对称**：`:root.theme-dark` 必须 100% 对称覆写所有直接绑定色阶或独立透明度的语义颜色变量（不漏键、不私增暗色独有变量；纯引用同层已覆写语义色且混合公式一致的派生变量自然继承）。
 - **切主题零重排**：`:root.theme-dark` 仅改颜色与透明度映射，严禁改动字号、间距、圆角、尺寸、线宽或动效时长。
-- **零组件补丁 & 禁 `light-dark()`**：严禁在自定义属性中使用 `light-dark()`（会破坏双端对称并让 `getPropertyValue()` 返回未求值字符串）；严禁在布局/组件写 `.theme-dark .some-card` 补丁（全项目仅主题切换按钮的太阳/月亮图标显隐豁免）。
+- **零组件补丁 & 禁 `light-dark()`**：严禁在自定义属性中使用 `light-dark()`（会破坏双端对称并让 `getPropertyValue()` 返回未求值字符串）；严禁在布局/组件写 `.theme-dark .some-card` 补丁（仅当产品本身采用双图标切换时，才对该图标显隐做唯一豁免；若源项目采用固定图标或固定文案开关，须 1:1 保留原设计，严禁擅自改为动态图标切换）。
 
 ### 暗色视觉校准
 

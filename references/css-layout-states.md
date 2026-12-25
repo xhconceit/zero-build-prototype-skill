@@ -86,7 +86,7 @@
 | :--- | :--- | :--- | :--- |
 | 1 | 默认态 | 满足 `tokens.css` 最小安全点击热区尺寸档位 | 低于最小热区 |
 | 2 | 悬停态 | `:not(:disabled, [aria-disabled="true"]):hover`（置于选中/按下态之前，避免冲掉常驻选中底色） | 未排除禁用态 |
-| 3 | 选中 / 激活态 | 区分常驻选中底色与悬停底色；用 `--color-bg-strong` 时，按下须配对 `--color-bg-strong-pressed` + `--color-fg-on-strong` | 选中与悬停同色 |
+| 3 | 选中 / 激活态 | 区分常驻选中底色与悬停底色；用 `--color-bg-strong` 时，按下须配对 `--color-bg-strong-pressed` + `--color-fg-on-strong`；复刻模式下若源控件定义了专属激活态配色或边框策略，须在 `tokens.css` 建专用语义变量承接，不强行对全部激活态套用同一套高亮描边或底色 | 选中与悬停同色 |
 | 4 | 按下态 | `:not(:disabled, [aria-disabled="true"]):active`，使用专用语义按压色（区分普通/主操作） | 用降透明（如 `opacity: 0.7`）敷衍 |
 | 5 | 键盘焦点态 | `:focus-visible` + 语义焦点环（`outline` + `outline-offset`）正交叠加 | 无替代地写 `outline: none` |
 | 6 | 禁用态 | 专用不透明禁用变量（前景/底色/边框）+ `opacity: 1; cursor: default;`；幽灵/图标按钮底色保持 `transparent`；`[aria-disabled="true"]` 须由 JS 拦截激活（见 [chrome-constraints.md](./chrome-constraints.md)） | 叠加半透明 `opacity` 导致透底与对比度失控 |
