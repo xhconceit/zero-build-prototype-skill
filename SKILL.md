@@ -32,9 +32,10 @@ description: >-
    - **先实现 `store.js` 数据层**：先定义本地数据模型、贴合语境的种子数据与全部业务操作方法（增删改查、搜索/筛选/排序、状态流转），再编写从 `store` 实时派生渲染全部列表、详情、徽标与统计计数的组件与事件绑定（**严禁先在静态 HTML 写死业务数据再打补丁**）。
    - **零死控件与原生组件**：按 [references/visual-design.md](./references/visual-design.md) 交互闭环要求，严禁 `href="#"` 空链接、死按钮与“开发中”占位弹窗；按 [references/architecture-js-a11y.md](./references/architecture-js-a11y.md) 实现 `<prefix>-*` Light DOM 自定义元素、安全 DOM、原生 `<dialog>` / `[popover]`、Hash 路由、键盘交互契约与 `localStorage` 容错。
    - 全程强制遵守 [references/chrome-constraints.md](./references/chrome-constraints.md) 中的 13 条 Chrome 标准实现强制约束。
-4. **全维度核验与浏览器闭环验收**
-   - 逐项核对下方 6 项交付前自检清单（零豁免），并在本地静态 HTTP 服务 + 最新稳定版 Chrome 下完成离线检查（勾选 Disable cache）、**实操交互与零跳动验收**（逐一操作核心控件：切 Tab、搜索/筛选/排序、表单报错、增删改、开闭弹窗与浮层、切主题/设备框及刷新恢复，确认状态真实联动、**浮层与弹窗贴合触发源且不溢出视口/设备框边界**、**背景与周围布局 0px 位移**，发现问题立刻定位根因修复，严禁仅看静态截图放行）、视觉截图、纯键盘与系统无障碍偏好核验。
-   - **视觉自评与精修（Critique & Polish）**：对照真实浏览器截图完成一轮设计自评，重点审视首屏主次焦点、**跨区垂直基准线（顶栏/工具栏/内容/列表起点）、同行控件等高与图标文字中线、同排卡片齐底**、留白呼吸感、边框/阴影是否过度以及是否存在 AI 模板味，发现并修正视觉瑕疵后再交付。
+4. **全维度核验与浏览器闭环验收（DOM 几何实测 + 多关键态截图复核）**
+   - 逐项核对下方 6 项交付前自检清单（零豁免），并在本地静态 HTTP 服务 + 最新稳定版 Chrome 下完成离线检查（勾选 Disable cache）、纯键盘与系统无障碍偏好核验，以及以下两层硬验收：
+   - **DOM 几何实测（硬数字兜底）**：在浏览器页面上下文中基于 `getBoundingClientRect()` 实测并确认——① 图标容器 / 纯图标按钮内图标中心偏差 `|Δx| ≤ 1px`、`|Δy| ≤ 1px`；② 同一水平行内兄弟控件高度差与垂直中线差 `≤ 1px`；③ 零意外横向溢出（`scrollWidth > clientWidth`）与按钮/Tab 意外折行；④ 实操核心交互（切 Tab、筛选、报错、增删改、开闭弹窗与浮层、切主题/设备框及刷新恢复）时状态真实联动且**背景与周围布局 0px 位移**。超标立刻修完重测。
+   - **关键态截图目视复核（Critique & Polish）**：分别截取并亲眼审视 ① 默认首屏、② 展开代表性 `[popover]` / `<dialog>` 态（确认贴合触发源且不越界）、③ 启用设备框 / 悬浮控制面板 / 双主题时的展开与切换态，重点审视设备框拟真度、跨区垂直基准线、同行对齐与留白呼吸感、边框/阴影是否过度及是否存在 AI 模板味；**发现任何瑕疵修完后必须重新截图复核**再交付。
 
 ## 10 条核心铁律
 
@@ -64,4 +65,5 @@ description: >-
 - CSS 变量（Design Tokens）与亮 / 暗双主题完整规范 → [references/design-tokens.md](./references/design-tokens.md)
 - CSS 级联分层、流体布局、交互状态与动效规范 → [references/css-layout-states.md](./references/css-layout-states.md)
 - 禁区、目录边界、HTML/A11y/键盘、Light DOM、JS/弹窗/路由/存储 → [references/architecture-js-a11y.md](./references/architecture-js-a11y.md)
+- 真机设备框比例与悬浮演示控制面板规范（按需） → [references/device-frames.md](./references/device-frames.md)
 - Chrome 标准实现 13 条强制约束 → [references/chrome-constraints.md](./references/chrome-constraints.md)

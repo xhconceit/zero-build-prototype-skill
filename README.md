@@ -20,6 +20,7 @@
 | [references/design-tokens.md](./references/design-tokens.md) | `palette.css` + `tokens.css` 双文件职责、命名与引用深度、整数像素、六类必建变量完整明细与单/双主题对称规则 |
 | [references/css-layout-states.md](./references/css-layout-states.md) | `@layer` 级联分层、`!important` 白名单、流体布局与 Level 4 断点、触发六态 / 输入五态矩阵与动效无障碍退化 |
 | [references/architecture-js-a11y.md](./references/architecture-js-a11y.md) | 明确禁区、目录与模块边界、HTML / A11y / 键盘契约、Light DOM 组件、安全 DOM、原生 `<dialog>`、Hash 路由、存储容错与资源本地化 |
+| [references/device-frames.md](./references/device-frames.md) | 按需加载：手机 / 平板 / PC 桌面应用真机框精确比例、同心圆角、舞台反差与可拖拽贴边紧凑控制面板规范 |
 | [references/chrome-constraints.md](./references/chrome-constraints.md) | 13 条面向最新稳定版 Chrome 的强制实现约束（`@property`、`@media`、`novalidate`、`aria-disabled`、IME、`display: contents`、`closedby`、`[popover]` 锚定等） |
 
 ## 安装方式
