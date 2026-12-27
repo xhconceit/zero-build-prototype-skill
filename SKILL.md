@@ -4,8 +4,8 @@ description: >-
   Build, migrate/clone, or audit zero-build, zero-dependency, offline-ready
   interactive Web prototypes using native HTML, @layer CSS with dual-file design
   tokens, ES Modules, and Light DOM Web Components for latest stable desktop
-  Chrome. Use this skill whenever creating or refactoring an offline/no-build
-  HTML+CSS+JS prototype, cloning an existing project into a static prototype,
+  Chrome. Use this skill when creating, iterating on, or refactoring an offline
+  or no-build HTML+CSS+JS prototype, cloning a project into a static prototype,
   or auditing prototype compliance (no React/Tailwind/npm/CDN).
 ---
 
@@ -13,17 +13,28 @@ description: >-
 
 在**零构建、零运行时依赖、零外网请求**前提下，以**全维度零豁免严格规范**交付桌面端最新稳定版 Chrome 原生运行、**前端体验完整的产品级交互原型**——以本地数据层驱动端到端核心业务闭环，上手即像真实上线产品，而非静态页面壳。
 
+## 产品体验完整性与功能模拟
+
+以下规则适用于新建、迁移、复刻、迭代和审计。
+
+- 在技术约束内**优先真实实现，只模拟缺失的环节**。默认用本地数据、预置资源或逻辑补足该环节，保留目标产品的入口、正常输入、反馈和后续步骤。不得因实现受限而隐藏或禁用功能、只接受内置样本，或用提示代替操作。
+- **让结果跟随用户操作**。保留用户输入、选择和编辑，按当前上下文生成结果。模拟结果与真实结果使用同一套状态更新和渲染逻辑，后续查看、修改和重开都能反映之前的操作。
+- **业务界面只呈现产品本身**。页面、弹窗、提示和错误信息不暴露原型身份、模拟机制、开发进度、内部路径或技术限制。保留真实业务校验和可操作的错误反馈。调试和演示工具与业务界面隔离。
+- **如实反映操作结果**。用户明确要求基于真实输入得出结果时，不得用预置内容冒充。不得虚报外部操作、数据保存、交易或安全敏感操作已完成。无法满足真实要求时，在对话中说明缺口和可行方案。
+- **交付时向用户说明**哪些能力真实可用、哪些由本地模拟，以及这对结果和数据保留的影响。
+
 ## 任务模式分流
 
 - **新建（Build）**：按下方 1 → 4 步执行（视觉定调见 [references/visual-design.md](./references/visual-design.md)）。
 - **迁移 / 基于现有项目复刻（Migrate / Clone）**：**必须先读 [references/clone-parity.md](./references/clone-parity.md)**，完成三清单强制盘点关卡（Gate）后再按 2 → 4 步分阶段推进；原项目真值高于新建默认范式。
-- **合规审计（Audit）**：跳过 1 → 3 步，先运行 `python3 scripts/audit.py <prototype_dir>` 完成确定性静态扫描，再对照 `references/` 人工核对动态与视觉项；**仅输出违规项**（`path/to/file:line — [规则项] 问题描述 → 修复建议`），末尾附通过 / 不通过汇总。
+- **迭代**沿用原项目所属模式，核对改动涉及的入口、状态和后续操作，保留已有的真实能力。
+- **合规审计（Audit）**只执行第 4 步中的检查，不修改项目。静态通过不能代替浏览器验收。**仅输出违规项**（`path/to/file:line — [规则项] 问题描述 → 修复建议`），末尾附通过 / 不通过汇总。
 
 ## 4 步执行流程
 
 1. **定调与清单确认**
    - Build：读 [references/visual-design.md](./references/visual-design.md)，完成行业对标与用户确认后写样式。
-   - Migrate / Clone：读 [references/clone-parity.md](./references/clone-parity.md)，完成三清单 Gate（目标运行形态、控件形态与视觉/动效真值、降级模拟与省略确认）后再动工。
+   - Migrate / Clone：读 [references/clone-parity.md](./references/clone-parity.md)，完成三清单 Gate（目标运行形态、控件形态与视觉/动效真值、能力模拟与省略确认）后再动工。
    - 同步确认端到端核心用户旅程（默认新用户冷启动起步 + `store.js` 预置完整种子数据）、默认终端形态与是否启用悬浮演示面板（[references/device-frames.md](./references/device-frames.md)）。
    - 运行前提：桌面端最新稳定版 Chrome + 本地静态 HTTP 服务（不支持 `file://`）。
 2. **搭建目录与双文件 Token 底座**
@@ -34,7 +45,8 @@ description: >-
    - 先完成 `store.js` 数据模型、种子数据与业务操作，再构建 Light DOM 组件实时派生渲染（**严禁在静态 HTML 写死业务数据**）。
    - 遵循零死控件、原生 `<dialog>` / `[popover]`、Hash 路由与存储容错（[references/architecture-js-a11y.md](./references/architecture-js-a11y.md)），全程遵守 [references/chrome-constraints.md](./references/chrome-constraints.md)。
 4. **静态审计 + 浏览器闭环验收**
-   - **静态扫描**：运行 `python3 scripts/audit.py <prototype_dir>`，修至退出码为 `0`。
+   - **静态扫描**运行 `python3 scripts/audit.py <prototype_dir>`，退出码为 `0` 才算静态检查通过。
+   - **业务流程实测**使用非预置的有效输入，从入口走到结果，再更换输入或重开记录，核对关联视图与后续操作。验证无效输入、取消或失败后能正确恢复。检查各状态的业务文案，确认没有样本限制、实现说明或虚假成功反馈。
    - **离线与动效/几何实测**：DevTools Network 勾选 **Disable cache** 核验 0 外网 / 0 本地 `404` / 0 Console 错误；实测 ① 图标与同行控件居中/等高偏差 `≤ 1px`、零横向溢出与异常折行；② 交互切换（弹窗/浮层/筛选/主题/设备框）背景与周围布局 **0px 位移**；③ 带过渡的状态切换期间宿主节点未被销毁重建、动效真实播放，且在 `prefers-reduced-motion: reduce` 下正常归零无死锁。
    - **关键态截图复核**：审视默认首屏、`[popover]` / `<dialog>` 展开态与设备框/双主题态；Migrate / Clone 按 [references/clone-parity.md](./references/clone-parity.md) 执行并排核对。
 
@@ -59,7 +71,7 @@ description: >-
 - [ ] **视觉秩序与界面完备性**：单视图唯一 `<h1>`、数值 `tabular-nums`、同心圆角、无 Emoji 图标；常态/空态/错误态与真实演示数据完备。
 - [ ] **主题与对比度**：`color-scheme`、Canvas 与 `theme-color` 同步；双主题首屏零闪烁、切换零重排；正文对比度 ≥ 4.5:1，大标题/边框/图标 ≥ 3:1（WCAG AA）。
 - [ ] **壳层持久性与无障碍**：稳定外壳持久挂载、增量更新（未销毁重建中断过渡/焦点/浮层）；纯键盘全流程可达、中文 IME 防误触、`[aria-disabled="true"]` 已拦截、`closedby` / `requestClose()` 正常。
-- [ ] **产品级交互与存储自愈**：新用户冷启动可走通核心闭环；筛选/排序/晚报早消校验/增删改撤销真实联动；状态切换与弹窗开闭 **0px 位移**；过渡真实生效且减弱动态/降低透明度退化无死锁；刷新恢复与脏数据自愈正常。
+- [ ] **产品级交互与存储自愈**已通过冷启动和非预置输入实测，核对了模拟范围和反馈。筛选、排序、晚报早消校验、增删改与撤销联动。状态切换与弹窗开闭 **0px 位移**，过渡生效，减弱动态和降低透明度时无死锁，刷新恢复与脏数据自愈正常。
 
 ## 按需参考与工具
 
