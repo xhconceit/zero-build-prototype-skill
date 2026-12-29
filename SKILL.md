@@ -65,7 +65,7 @@ description: >-
 - [ ] **离线与报错**　DevTools Network 勾选 **Disable cache** 走通核心流程，外网请求、本地 `404`、Console 错误和异常均为零。
 - [ ] **业务与存储**　从初始态用非预置输入走通核心流程，验证结果联动、失败恢复、刷新后数据与脏数据自愈。模拟环节同样实测。
 - [ ] **界面与交互**　对照[通用界面设计与质量规范](#通用界面设计与质量规范)，选取适用的[验收案例](./references/visual-design.md#交付前验收案例)在运行环境中逐屏复核。
-- [ ] **视觉与主题**　按[视觉与排版](./references/visual-design.md#视觉与排版)核对层级、图标、圆角和对比度。复核首屏、弹窗、浮层、设备框和各主题截图。检查首屏闪烁、切换重排、Canvas 与 `theme-color` 同步。复刻另做[并排核对](./references/clone-parity.md#并排核对)。
+- [ ] **视觉与主题**　按[视觉与排版](./references/visual-design.md#视觉与排版)核对层级、间距、图标、圆角和对比度。复核首屏、弹窗、浮层、设备框和各主题截图。检查首屏闪烁、切换重排、Canvas 与 `theme-color` 同步。复刻另做[并排核对](./references/clone-parity.md#并排核对)。
 - [ ] **布局与动效**　在目标宽度范围内（含最窄宽度）检查[对齐与断行](./references/css-layout-states.md#对齐与断行)。实测全局与局部状态切换的[布局稳定性](./references/css-layout-states.md#布局稳定性)。按[动效设计与验收](./references/css-layout-states.md#动效设计与验收)检查完整过渡及减弱动态、降低透明度时的行为。
 - [ ] **键盘与组件**　纯键盘走通核心流程，验证中文 IME、禁用拦截、弹窗关闭与焦点归还。增量更新不得中断过渡、丢失焦点或意外关闭浮层。
 
