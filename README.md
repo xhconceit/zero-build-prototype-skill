@@ -2,13 +2,13 @@
 
 帮助 AI 编程助手用原生 HTML、分层 CSS、ES Modules 与 Light DOM Web Components 新建、复刻、迭代或审计高保真交互原型。**零构建、零运行时依赖、零外网请求**，支持离线演示与本地持久化。
 
-[技能入口](./SKILL.md)说明任务模式和交付流程。复杂能力可按[功能模拟规则](./SKILL.md#产品体验完整性与功能模拟)在本地实现，保留真实输入、反馈与后续操作。
+[技能入口](./SKILL.md)说明任务模式和交付流程。[界面设计与质量规范](./SKILL.md#通用界面设计与质量规范)优先沿用用户已明确的要求。复杂能力可按[功能模拟规则](./SKILL.md#产品体验完整性与功能模拟)在本地实现，保留真实输入、反馈与后续操作。
 
 ## 参考规范
 
 | 文件 | 职责 |
 | --- | --- |
-| [视觉设计](./references/visual-design.md) | 新建定调、界面信息、操作与业务状态 |
+| [视觉设计](./references/visual-design.md) | 新建定调、业务状态与[交付前验收案例](./references/visual-design.md#交付前验收案例) |
 | [迁移与复刻](./references/clone-parity.md) | 三份清单、分阶段还原和并排核对 |
 | [视觉变量](./references/design-tokens.md) | 基础色阶、语义变量、取值与主题映射 |
 | [CSS 布局与动效](./references/css-layout-states.md) | 级联分层、响应式排版、控件状态和动效验收 |
