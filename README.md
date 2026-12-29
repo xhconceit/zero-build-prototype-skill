@@ -1,30 +1,20 @@
 # zero-build-prototype
 
-> 面向高保真 Web 交互原型的 **零构建 / 零运行时依赖 / 零外网请求** 纯规范 Agent Skill。
+帮助 AI 编程助手用原生 HTML、分层 CSS、ES Modules 与 Light DOM Web Components 新建、复刻、迭代或审计高保真交互原型。**零构建、零运行时依赖、零外网请求**，支持离线演示与本地持久化。
 
-帮助 AI Coding Agent（Antigravity、Claude Code、Cursor 等）在不引入 React / Tailwind / npm / 构建链 / CDN 的前提下，直接用**原生 HTML、`@layer` CSS + 双文件 Design Tokens、ES Modules 与 Light DOM Web Components**交付可持久化、可离线演示、符合桌面端最新稳定版 Chrome 现代标准的交互原型。
+[技能入口](./SKILL.md)说明任务模式和交付流程。复杂能力可按[功能模拟规则](./SKILL.md#产品体验完整性与功能模拟)在本地实现，保留真实输入、反馈与后续操作。
 
-## 核心特点
-
-- **零构建与离线可用**：源码即运行代码，无编译打包产物，无外网 CDN 或远程字体请求，断网可完整演示。
-- **优先实现完整交互**，允许[本地模拟复杂底层能力](./SKILL.md#产品体验完整性与功能模拟)，保留用户输入、操作反馈和后续流程。开发和审计遵循同一套[功能验收与停止条件](./SKILL.md#功能验收与停止条件)，避免穷举超出目标的兼容性差异。
-- **工程检查仅按用户明确要求执行**。默认只运行技能自带的静态审计并进行浏览器体验验收。仓库已有工具配置或用户要求“完整检查”均不触发额外工程检查。
-- **规范 + 可执行审计**：由按需加载的精炼 Markdown 规范与零依赖静态审计脚本（`scripts/audit.py`）组成，把确定性静态检查交给脚本，把判断力留给架构、动效与视觉保真。
-- **双模式隔离**：从零新建与既有项目复刻（`references/clone-parity.md`）职责分离，按需加载、规则互不冲突。
-
-## 目录结构
+## 参考规范
 
 | 文件 | 职责 |
-| :--- | :--- |
-| [SKILL.md](./SKILL.md) | Skill 入口：触发描述、模式路由、4 步流程、10 条核心铁律、7 项交付前自检清单 |
-| [scripts/audit.py](./scripts/audit.py) | 零依赖 Python 3 静态合规审计脚本（HTML / CSS / JS / 双主题对称 / 孤儿变量检查） |
-| [references/clone-parity.md](./references/clone-parity.md) | 按需加载：既有项目 1:1 复刻专章（三清单 Gate、分阶段推进、动效/视觉真值继承与并排核对） |
-| [references/visual-design.md](./references/visual-design.md) | 双模式准入、行业对标调研与用户视觉定调、60/30/10 色彩秩序、反 AI 模板味、全业务状态与产品级完整交互闭环 |
-| [references/design-tokens.md](./references/design-tokens.md) | `palette.css` + `tokens.css` 双文件职责、命名与引用深度、整数像素、六类必建变量完整明细与单/双主题对称规则 |
-| [references/css-layout-states.md](./references/css-layout-states.md) | `@layer` 级联分层、`!important` 白名单、流体布局与 Level 4 断点、触发六态 / 输入五态矩阵与动效无障碍退化 |
-| [references/architecture-js-a11y.md](./references/architecture-js-a11y.md) | 明确禁区、目录与模块边界、HTML / A11y / 键盘契约、Light DOM 组件、安全 DOM、原生 `<dialog>`、Hash 路由、存储容错与资源本地化 |
-| [references/device-frames.md](./references/device-frames.md) | 按需加载：手机 / 平板 / PC 桌面应用真机框精确比例、同心圆角、舞台反差与可拖拽贴边紧凑控制面板规范 |
-| [references/chrome-constraints.md](./references/chrome-constraints.md) | 13 条面向最新稳定版 Chrome 的强制实现约束（`@property`、`@media`、`novalidate`、`aria-disabled`、IME、`display: contents`、`closedby`、`[popover]` 锚定等） |
+| --- | --- |
+| [视觉设计](./references/visual-design.md) | 新建定调、界面信息、操作与业务状态 |
+| [迁移与复刻](./references/clone-parity.md) | 三份清单、分阶段还原和并排核对 |
+| [视觉变量](./references/design-tokens.md) | 基础色阶、语义变量、取值与主题映射 |
+| [CSS 布局与动效](./references/css-layout-states.md) | 级联分层、响应式排版、控件状态和动效验收 |
+| [架构与交互](./references/architecture-js-a11y.md) | 原生组件、无障碍、安全渲染、路由与存储 |
+| [Chrome 实现约束](./references/chrome-constraints.md) | 表单、输入法、焦点、浮层和系统偏好 |
+| [设备框与演示](./references/device-frames.md) | 设备尺寸、安全区和悬浮面板 |
 
 ## 安装方式
 
@@ -43,15 +33,17 @@
 - “按 `zero-build-prototype` 规范审计这个原型目录的 CSS 变量、双主题和无障碍合规性。”
 - “Create a zero-build, offline-ready interactive prototype with native HTML, CSS design tokens, and ES modules.”
 
-## 静态合规审计
+## 检查原型
+
+在技能目录运行[静态审计脚本](./scripts/audit.py)，将参数替换为原型根目录。
 
 ```bash
 python3 scripts/audit.py ./prototype
 ```
 
-输出格式统一为 `path/to/file:line — [规则项] 问题描述 → 修复建议`，0 违规返回退出码 `0`，存在违规返回 `1`。
+脚本检查根目录的 HTML、`css/` 和 `js/` 中的源码，报告文件、行号、规则和修复建议。退出码 `0` 表示未发现静态违规，`1` 表示发现违规，`2` 表示参数或目录错误。
 
-静态扫描通过后，还需在浏览器中用非预置输入走通核心流程，核对结果联动、错误恢复与业务文案。
+还需按[验收清单](./SKILL.md#验收清单)进行浏览器实测。其他工程检查只在用户明确要求时执行。
 
 ## 目标运行环境与前提
 

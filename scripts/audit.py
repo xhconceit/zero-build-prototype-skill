@@ -89,54 +89,62 @@ def line_of(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
 
-def find_matching_brace(text: str, open_pos: int) -> int:
-    depth = 0
-    for idx in range(open_pos, len(text)):
-        ch = text[idx]
-        if ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                return idx
-    return len(text) - 1
+CSS_STRING = r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')"""
+CSS_VAR = re.compile(r"\bvar\(\s*(--[A-Za-z0-9_-]+)", re.I)
 
 
-def extract_block_vars(block: str) -> dict[str, int]:
-    """Return {--var-name: line_offset_within_block} for direct declarations."""
-    result: dict[str, int] = {}
-    for m in re.finditer(r"(?<![\w-])(--[A-Za-z0-9_-]+)\s*:", block):
-        name = m.group(1)
-        if name not in result:
-            result[name] = m.start()
-    return result
+class Declaration(NamedTuple):
+    scope: tuple[str, ...]
+    name: str
+    value: str
+    offset: int
+
+    @property
+    def selector(self) -> str:
+        return next((s for s in reversed(self.scope) if not s.startswith("@")), "")
 
 
-def collect_top_level_blocks(css: str) -> list[tuple[str, int, int, str]]:
-    """Return list of (prelude, open_brace_pos, close_brace_pos, inner_body) at depth 0."""
-    blocks: list[tuple[str, int, int, str]] = []
-    depth = 0
-    stmt_start = 0
-    i = 0
-    n = len(css)
-    while i < n:
-        ch = css[i]
-        if ch == "{":
-            if depth == 0:
-                prelude = css[stmt_start:i].strip()
-                close_pos = find_matching_brace(css, i)
-                blocks.append((prelude, i, close_pos, css[i + 1 : close_pos]))
-                i = close_pos + 1
-                stmt_start = i
-                continue
-            depth += 1
-        elif ch == "}":
-            if depth > 0:
-                depth -= 1
-        elif ch == ";" and depth == 0:
-            stmt_start = i + 1
-        i += 1
-    return blocks
+def css_structure(css: str) -> tuple[list[tuple[tuple[str, ...], int]], list[Declaration]]:
+    """Collect block paths and declarations, keeping offsets for diagnostics."""
+    blocks, declarations = [], []
+    scope: tuple[str, ...] = ()
+    start = 0
+    for m in re.finditer(CSS_STRING + r"|\\.|[{};]", css, re.S):
+        token = m.group()
+        if token not in ("{", "}", ";"):
+            continue
+        part = css[start:m.start()].lstrip()
+        if token == "{":
+            scope += (part.rstrip(),)
+            blocks.append((scope, m.start()))
+        else:
+            name, sep, value = part.partition(":")
+            if scope and sep:
+                value = re.sub(CSS_STRING, lambda s: _blank_preserving_newlines(s.group()), value, flags=re.S)
+                declarations.append(Declaration(scope, name.rstrip(), value, m.start() - len(part)))
+            if token == "}":
+                scope = scope[:-1]
+        start = m.end()
+    return blocks, declarations
+
+
+def allowed_important(d: Declaration, marker: int) -> bool:
+    if not re.fullmatch(r"(?i:@layer)\s+reset", d.scope[0]):
+        return False
+    name, value = d.name.lower(), d.value[:marker].strip().lower()
+    if (name, value) == ("display", "none"):
+        return bool(re.fullmatch(
+            r'''\[\s*hidden\s*\](?::not\(\s*\[\s*hidden\s*=\s*(["']?)until-found\1\s*\]\s*\))?''',
+            d.selector, re.I,
+        ))
+    if (name, value) not in {("animation", "none"), ("transition", "none"), ("scroll-behavior", "auto")}:
+        return False
+    return any(
+        re.match(r"@media\b", rule, re.I)
+        and re.search(r"\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)", rule, re.I)
+        and not re.search(r"\b(?:not|or)\b|,", rule, re.I)
+        for rule in d.scope[1:]
+    )
 
 
 def audit_html(path: Path, rel: str, violations: list[Violation]) -> None:
@@ -221,7 +229,8 @@ def parse_palette_tokens(palette_path: Path) -> set[str]:
     if not palette_path.exists():
         return set()
     clean = strip_css_comments(palette_path.read_text(encoding="utf-8", errors="replace"))
-    return {m.group(1) for m in re.finditer(r"(?<![\w-])(--[A-Za-z0-9_-]+)\s*:", clean)}
+    _, declarations = css_structure(clean)
+    return {d.name for d in declarations if d.name.startswith("--")}
 
 
 def collect_all_references(root: Path) -> set[str]:
@@ -236,8 +245,7 @@ def collect_all_references(root: Path) -> set[str]:
             text = strip_js_comments_only(text)
         elif p.suffix == ".html":
             text = strip_html_comments(text)
-        for m in re.finditer(r"var\(\s*(--[A-Za-z0-9_-]+)", text):
-            refs.add(m.group(1))
+        refs.update(CSS_VAR.findall(text))
         for m in re.finditer(r"getPropertyValue\(\s*['\"](--[A-Za-z0-9_-]+)['\"]", text):
             refs.add(m.group(1))
     return refs
@@ -255,7 +263,6 @@ def audit_css(
     name = path.name
     is_palette = name == "palette.css"
     is_tokens = name == "tokens.css"
-    is_reset = name == "reset.css"
 
     # Bare @import without layer(...)
     for m in re.finditer(r"@import\s+[^;]+;", clean, re.I):
@@ -272,40 +279,48 @@ def audit_css(
             )
 
     # Top-level rules outside @layer
-    top_blocks = collect_top_level_blocks(clean)
-    for prelude, open_pos, _close_pos, _inner in top_blocks:
-        if re.match(r"^@(?:layer|property)\b", prelude, re.I):
+    blocks, declarations = css_structure(clean)
+    for scope, open_pos in blocks:
+        if len(scope) != 1 or re.match(r"^@(?:layer|property)\b", scope[0], re.I):
             continue
         violations.append(
             Violation(
                 rel,
                 line_of(raw, open_pos),
                 "@layer 泄漏",
-                f"规则未包裹在 @layer 内：{prelude[:60]}",
+                f"规则未包裹在 @layer 内：{scope[0][:60]}",
                 "移入 reset / tokens / typography / icons / components / layout 对应层",
             )
         )
 
-    # Generic pattern checks across CSS
-    for m in re.finditer(r"\blight-dark\s*\(", clean, re.I):
-        violations.append(
-            Violation(
-                rel,
-                line_of(raw, m.start()),
-                "禁 light-dark()",
-                "检测到 light-dark() 函数",
-                "改为 :root 与 :root.theme-dark 对称语义变量",
+    for d in declarations:
+        if d.name.startswith("--") and re.search(r"\blight-dark\s*\(", d.value, re.I):
+            violations.append(
+                Violation(
+                    rel, line_of(raw, d.offset), "禁 light-dark()",
+                    f"自定义属性 {d.name} 使用了 light-dark()",
+                    "改为 :root 与 :root.theme-dark 对称语义变量",
+                )
             )
-        )
+        important = re.search(r"!\s*important\s*$", d.value, re.I)
+        if important and not allowed_important(d, important.start()):
+            violations.append(
+                Violation(
+                    rel, line_of(raw, d.offset), "超白名单 !important",
+                    "!important 不属于 reset 层的隐藏或减弱动态规则",
+                    "依靠 @layer 层序覆盖，移除 !important",
+                )
+            )
 
-    for m in re.finditer(r"var\(\s*--[A-Za-z0-9_-]+\s*,", clean):
+    # Generic pattern checks across CSS
+    for m in re.finditer(r"\bvar\(\s*--[A-Za-z0-9_-]+\s*,", clean, re.I):
         violations.append(
             Violation(
                 rel,
                 line_of(raw, m.start()),
-                "var() 硬编码回退",
-                "var() 存在硬编码 fallback 参数",
-                "直接写 var(--token)，确保变量在 tokens.css 中有定义",
+                "var() 回退",
+                "var() 存在 fallback 参数",
+                "在对应作用域定义变量，直接写 var(--token)",
             )
         )
 
@@ -364,21 +379,6 @@ def audit_css(
             )
         )
 
-    # !important outside @layer reset
-    for m in re.finditer(r"!\s*important\b", clean, re.I):
-        if is_reset:
-            # Allow only inside @layer reset for [hidden] and prefers-reduced-motion
-            continue
-        violations.append(
-            Violation(
-                rel,
-                line_of(raw, m.start()),
-                "超白名单 !important",
-                "非 reset 层使用了 !important",
-                "依靠 @layer 层序覆盖，移除 !important",
-            )
-        )
-
     # Raw colors outside palette.css
     if not is_palette:
         for m in re.finditer(r"(?<![\w-])#[0-9a-fA-F]{3,8}\b", clean):
@@ -398,13 +398,13 @@ def audit_css(
                     line_of(raw, m.start()),
                     "裸色值",
                     f"检测到原始颜色函数 {m.group(0)}",
-                    "使用 color-mix(in srgb, var(--token) var(--opacity-*), transparent)",
+                    "在 tokens.css 中定义语义色，半透明色用 color-mix() 合成，业务样式只引用语义色",
                 )
             )
 
     # Direct palette token usage in business CSS
     if not is_palette and not is_tokens and palette_tokens:
-        for m in re.finditer(r"var\(\s*(--[A-Za-z0-9_-]+)", clean):
+        for m in CSS_VAR.finditer(clean):
             tok = m.group(1)
             if tok in palette_tokens:
                 violations.append(
@@ -426,76 +426,54 @@ def audit_css(
                     line_of(raw, m.start()),
                     "组件级 .theme-dark",
                     "非 tokens.css 文件出现 .theme-dark 选择器补丁",
-                    "将差异收敛至 tokens.css 对称语义变量（仅双图标主题开关显隐可豁免）",
+                    "将配色收敛至 tokens.css 语义变量，双图标主题开关用 hidden 切换显隐",
                 )
             )
 
     # Dual-theme symmetry & orphan token checks in tokens.css
     if is_tokens:
-        light_vars: dict[str, int] = {}
+        light_vars: set[str] = set()
+        required_dark: dict[str, int] = {}
         dark_vars: dict[str, int] = {}
         all_defined: dict[str, int] = {}
-        has_dark_block = False
+        has_dark_block = any(
+            re.fullmatch(r"@layer\s+tokens", scope[0], re.I) and scope[-1] == ":root.theme-dark"
+            for scope, _ in blocks
+        )
 
-        for prelude, open_pos, _close_pos, inner in top_blocks:
-            if not re.match(r"^@layer\s+tokens\b", prelude, re.I):
+        for d in declarations:
+            if not d.name.startswith("--") or not re.fullmatch(r"@layer\s+tokens", d.scope[0], re.I):
                 continue
-            inner_blocks = collect_top_level_blocks(inner)
-            base_offset = open_pos + 1
-            for sub_prelude, sub_open, _sub_close, sub_inner in inner_blocks:
-                decls = extract_block_vars(sub_inner)
-                sub_base = base_offset + sub_open + 1
-                for k, off in decls.items():
-                    all_defined.setdefault(k, sub_base + off)
-                if sub_prelude.strip() == ":root":
-                    for k, off in decls.items():
-                        val_match = re.search(rf"{re.escape(k)}\s*:\s*([^;]+);", sub_inner)
-                        val = val_match.group(1) if val_match else ""
-                        if k.startswith("--color-") and (
-                            any(f"var({pt})" in val for pt in palette_tokens)
-                            or "--opacity-" in val
-                            or "color-mix(" in val
-                        ):
-                            light_vars[k] = sub_base + off
-                elif re.fullmatch(r":root\.theme-dark", sub_prelude.strip()):
-                    has_dark_block = True
-                    for k, off in decls.items():
-                        if k.startswith("--color-"):
-                            dark_vars[k] = sub_base + off
+            all_defined.setdefault(d.name, d.offset)
+            if d.selector == ":root":
+                light_vars.add(d.name)
+                # Derived colors inherit their semantic inputs across themes.
+                if d.name.startswith("--color-") and palette_tokens.intersection(CSS_VAR.findall(d.value)):
+                    required_dark.setdefault(d.name, d.offset)
+            elif d.selector == ":root.theme-dark":
+                dark_vars.setdefault(d.name, d.offset)
 
         if has_dark_block:
-            for k in sorted(light_vars):
-                if k not in dark_vars:
-                    violations.append(
-                        Violation(
-                            rel,
-                            line_of(raw, light_vars[k]),
-                            "双主题不对称",
-                            f":root.theme-dark 缺少语义颜色变量 {k}",
-                            "在 :root.theme-dark 中对称定义该变量",
-                        )
+            for k in sorted(required_dark.keys() - dark_vars.keys()):
+                violations.append(
+                    Violation(
+                        rel,
+                        line_of(raw, required_dark[k]),
+                        "双主题不对称",
+                        f":root.theme-dark 缺少语义颜色变量 {k}",
+                        "在 :root.theme-dark 中对称定义该变量",
                     )
-            for k in sorted(dark_vars):
-                if k not in light_vars:
-                    # Only flag if truly absent from :root altogether
-                    if k not in all_defined or k not in extract_block_vars(
-                        "\n".join(
-                            si
-                            for pr, _, _, inn in top_blocks
-                            if re.match(r"^@layer\s+tokens\b", pr, re.I)
-                            for sp, _, _, si in collect_top_level_blocks(inn)
-                            if sp.strip() == ":root"
-                        )
-                    ):
-                        violations.append(
-                            Violation(
-                                rel,
-                                line_of(raw, dark_vars[k]),
-                                "双主题不对称",
-                                f":root.theme-dark 存在 :root 未定义的变量 {k}",
-                                "在 :root 中补齐对应变量或移除冗余覆写",
-                            )
-                        )
+                )
+            for k in sorted(dark_vars.keys() - light_vars):
+                violations.append(
+                    Violation(
+                        rel,
+                        line_of(raw, dark_vars[k]),
+                        "双主题不对称",
+                        f":root.theme-dark 存在 :root 未定义的变量 {k}",
+                        "在 :root 中补齐对应变量或移除冗余覆写",
+                    )
+                )
 
         for tok, pos in sorted(all_defined.items(), key=lambda item: item[1]):
             if tok.startswith("--_"):
