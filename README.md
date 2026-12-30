@@ -8,7 +8,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| [视觉设计](./references/visual-design.md) | 新建定调、业务状态与[交付前验收案例](./references/visual-design.md#交付前验收案例) |
+| [视觉设计](./references/visual-design.md) | 新建定调、视觉与排版、业务状态与反馈 |
 | [迁移与复刻](./references/clone-parity.md) | 三份清单、分阶段还原和并排核对 |
 | [视觉变量](./references/design-tokens.md) | 基础色阶、语义变量、取值与主题映射 |
 | [CSS 布局与动效](./references/css-layout-states.md) | 级联分层、响应式排版、控件状态和动效验收 |
